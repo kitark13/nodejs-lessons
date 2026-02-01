@@ -11,4 +11,6 @@ const studentSchema = mongoose.Schema(
   { timestamps: true },
 );
 
+studentSchema.index({ name: "text" });
+
 export const Student = mongoose.model("Student", studentSchema);

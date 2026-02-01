@@ -2,8 +2,40 @@ import createHttpError from "http-errors";
 import { Student } from "../models/students.js";
 
 export const getAllStudents = async (req, res) => {
-  const students = await Student.find();
-  res.status(200).json(students);
+  const { page = 1, perPage = 5, minAge, gender, searchText } = req.query;
+
+  const skip = (page - 1) * perPage;
+
+  const studentsQuery = Student.find();
+
+  // { age: { $gte: minAge; } }
+
+  if (minAge) {
+    studentsQuery.where("age").gte(minAge);
+  }
+
+  if (gender) {
+    studentsQuery.where("gender").equals(gender);
+  }
+
+  if (searchText) {
+    // select on frontend ['male', 'female', 'other'], index on order
+    studentsQuery.where({ $text: { $search: searchText } });
+
+    // Live input text search. Atlas search in production, $regex for pet projects
+    // studentsQuery.where({ name: { $regex: searchText, $options: "i" } });
+  }
+
+  // const studentsQuery = Student.find().where("age").gte(minAge);
+
+  const [totalItems, students] = await Promise.all([
+    studentsQuery.clone().countDocuments(),
+    studentsQuery.skip(skip).limit(perPage),
+  ]);
+
+  const totalPages = Math.ceil(totalItems / perPage);
+
+  res.status(200).json({ page, perPage, totalItems, totalPages, students });
 };
 
 export const getStudentById = async (req, res) => {

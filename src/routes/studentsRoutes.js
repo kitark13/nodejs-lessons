@@ -9,13 +9,14 @@ import {
 import { celebrate } from "celebrate";
 import {
   createStudentSchema,
+  getAllStudentSchema,
   studentParamIdSchema,
   updateStudentSchema,
 } from "../validations/studentsValidation.js";
 
 const router = Router();
 
-router.get("/students", getAllStudents);
+router.get("/students", celebrate(getAllStudentSchema), getAllStudents);
 router.get(
   "/students/:studentId",
   celebrate(studentParamIdSchema),
