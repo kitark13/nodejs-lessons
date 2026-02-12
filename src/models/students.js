@@ -7,6 +7,11 @@ const studentSchema = mongoose.Schema(
     onDuty: { type: Boolean, default: false },
     avgMark: { type: Number, required: true },
     gender: { type: String, enum: ["male", "female", "other"], required: true },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
   },
   { timestamps: true },
 );
